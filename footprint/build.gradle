@@ -2,6 +2,8 @@ plugins {
     id 'com.android.library'
     id 'org.jetbrains.dokka-javadoc'
     id 'com.vanniktech.maven.publish'
+    // Applied explicitly so that the signing {} block also works with -PsignAllPublications=false.
+    id 'signing'
 }
 
 android {
