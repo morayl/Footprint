@@ -10,7 +10,7 @@ import org.json.JSONObject
 
 /**
  * Leave footprint.
- * Footprint-ktx is a library for debugging Android-Kotlin.
+ * Footprint is a library for debugging Android-Kotlin.
  *
  * You just use [footprint], logcat shows "[ClassName#MethodName:LineNumber] + (links to the line of code)".
  * Actually displayed as "[ClassName#MethodName:LineNumber] + (FileName:LineNumber)".
@@ -35,6 +35,8 @@ private var showJsonExceptionInternal = false
 private var forceSimpleInternal = false
 private var defaultStackTraceLogLevel = LogPriority.ERROR
 private var defaultJsonIndentCount = 4
+
+private const val FOOTPRINT_FILE_NAME = "Footprint.kt"
 
 /**
  * Configure default of Footprint.
@@ -256,10 +258,12 @@ fun <T> T.withSimpleFootprint(
  * @param logTag (Optional) Logcat-log's tag of this log.
  */
 fun pairFootprint(vararg pairs: Pair<String, Any?>, priority: LogPriority = defaultLogPriority, logTag: String = defaultLogTag) {
-    val message = pairs.joinToString(separator = "\n", prefix = "\n") {
-        "${it.first} : ${it.second}"
+    if (enableInternal) {
+        val message = pairs.joinToString(separator = "\n", prefix = "\n") {
+            "${it.first} : ${it.second}"
+        }
+        linkFirstFootprint(message, priority = priority, logTag = logTag)
     }
-    linkFirstFootprint(message, priority = priority, logTag = logTag)
 }
 
 /**
@@ -284,7 +288,7 @@ fun Throwable.stacktraceFootprint(priority: LogPriority = defaultStackTraceLogLe
  */
 fun stacktraceFootprint(priority: LogPriority = defaultStackTraceLogLevel, logTag: String = defaultLogTag) {
     if (enableInternal) {
-        footprint(Log.getStackTraceString(Throwable()), priority = priority, logTag = logTag)
+        linkFirstFootprint(Log.getStackTraceString(Throwable()), priority = priority, logTag = logTag)
     }
 }
 
@@ -350,7 +354,9 @@ private fun getMetaInfo(): MetaInfo? {
     // Get stackTraceElement array. // 0: VM, 1: Thread, 2: This method, 3: Caller of this method...
     val elements = Thread.currentThread().stackTrace
     for (i in 2 until elements.size) {
-        if (elements[i].fileName?.startsWith("Footprint") == false) {
+        // Skip frames of this file only. Caller files whose name starts with "Footprint" (e.g. FootprintSample.kt) are not skipped.
+        val fileName = elements[i].fileName
+        if (fileName != null && fileName != FOOTPRINT_FILE_NAME) {
             return getMetaInfo(elements[i])
         }
     }
