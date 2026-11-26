@@ -27,11 +27,25 @@ One-time setup
    signingInMemoryKey=-----BEGIN PGP PRIVATE KEY BLOCK-----\n...\n-----END PGP PRIVATE KEY BLOCK-----
    ```
 
+Testing
+-------
+
+Run with JDK 21 (`JAVA_HOME`).
+
+```shell
+./gradlew assemble :footprint:test
+```
+
+Footprint writes logs with `android.util.Log`, so how logs look cannot be checked by JVM unit tests.
+Run the sample app (`app`) on a device or emulator and check logcat with the tag `Footprint`.
+The expected output is written as comments in
+[KtxExampleActivity.kt](/app/src/main/java/com/morayl/footprintexample/KtxExampleActivity.kt).
+
 Release
 -------
 
 1. Update `footprint_version` in `versions.gradle`, `CHANGELOG.md` (release date) and the version in `README.md`.
-2. Check the artifacts locally (signing is skipped).
+2. Run [Testing](#testing), then check the artifacts locally (signing is skipped).
    ```shell
    ./gradlew :footprint:publishToMavenLocal :footprint-noop:publishToMavenLocal -PsignAllPublications=false
    ```
