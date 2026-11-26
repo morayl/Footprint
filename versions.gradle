@@ -8,7 +8,4 @@ ext{
     // Kotlin stdlib version that footprint depends on.
     // Kept low so that apps using older Kotlin can still use footprint.
     footprint_kotlin_stdlib_version = "2.0.21"
-
-    // footprint-java
-    footprint_java_version = "1.5.0"
 }
