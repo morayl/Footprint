@@ -25,6 +25,10 @@ import org.json.JSONObject
  * You can use [simpleFootprint], which is faster than [footprint]
  * because it doesn't use [StackTraceElement]. (It doesn't log "[ClassName#MethodName:LineNumber]+ (links to the line of code)".)
  *
+ * Frames in files whose name starts with "Footprint" are not treated as the caller.
+ * So if you wrap Footprint in your own file such as "FootprintWrapper.kt",
+ * the log shows the caller of your wrapper, not the wrapper itself.
+ *
  * (In Java, You "can" use to write FootprintKt.~ but it's not useful.)
  */
 
@@ -35,8 +39,6 @@ private var showJsonExceptionInternal = false
 private var forceSimpleInternal = false
 private var defaultStackTraceLogLevel = LogPriority.ERROR
 private var defaultJsonIndentCount = 4
-
-private const val FOOTPRINT_FILE_NAME = "Footprint.kt"
 
 /**
  * Configure default of Footprint.
@@ -353,11 +355,22 @@ private fun getMetaInfo(): MetaInfo? {
     }
     // Get stackTraceElement array. // 0: VM, 1: Thread, 2: This method, 3: Caller of this method...
     val elements = Thread.currentThread().stackTrace
-    for (i in 2 until elements.size) {
-        // Skip frames of this file only. Caller files whose name starts with "Footprint" (e.g. FootprintSample.kt) are not skipped.
-        val fileName = elements[i].fileName
-        if (fileName != null && fileName != FOOTPRINT_FILE_NAME) {
-            return getMetaInfo(elements[i])
+    return findCallerElement(elements, startIndex = 2)?.let { getMetaInfo(it) }
+}
+
+/**
+ * Find the caller of Footprint from [elements].
+ * Frames in files whose name starts with "Footprint" (this library and user's wrappers like "FootprintWrapper.kt")
+ * and frames without file name are skipped.
+ *
+ * @param elements Stack trace elements.
+ * @param startIndex Index to start searching from.
+ * @return The first element that is not skipped, or null.
+ */
+internal fun findCallerElement(elements: Array<StackTraceElement>, startIndex: Int): StackTraceElement? {
+    for (i in startIndex until elements.size) {
+        if (elements[i].fileName?.startsWith("Footprint") == false) {
+            return elements[i]
         }
     }
     return null

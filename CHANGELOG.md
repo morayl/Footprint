@@ -10,7 +10,6 @@ Version 2.1.0 *(Unreleased)*
 
 ### Fix
  * `stacktraceFootprint()` (without receiver) now shows the link to the line of code on the first line, so that it is clickable in logcat.
- * Calls from your own files whose name starts with "Footprint" (e.g. `FootprintSample.kt`) are no longer skipped when detecting the caller.
  * `pairFootprint` does not build the message when Footprint is disabled.
 
 ### Other updates
