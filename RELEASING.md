@@ -58,7 +58,10 @@ Release
    ./gradlew :footprint:publishToMavenLocal :footprint-noop:publishToMavenLocal -PsignAllPublications=false
    ```
    They are written to `~/.m2/repository/io/github/morayl/`. Delete them after checking
-   so that other projects using `mavenLocal()` do not pick them up.
+   so that other projects using `mavenLocal()` do not pick up the unsigned artifacts.
+   ```shell
+   rm -rf ~/.m2/repository/io/github/morayl/footprint ~/.m2/repository/io/github/morayl/footprint-noop
+   ```
 3. Upload both modules to the Central Portal. This does not publish them yet.
    ```shell
    ORG_GRADLE_PROJECT_mavenCentralUsername="$(security find-generic-password -s maven-central-morayl -a mavenCentralUsername -w)" \
