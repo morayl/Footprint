@@ -24,13 +24,14 @@ command, so the private key stays in the GnuPG keyring and is never written to a
    (check "Save in Keychain" in the dialog to keep the passphrase in the Keychain).
    ```shell
    brew install pinentry-mac
+   grep pinentry-program ~/.gnupg/gpg-agent.conf   # If a line exists, replace it instead of appending.
    echo "pinentry-program $(brew --prefix)/bin/pinentry-mac" >> ~/.gnupg/gpg-agent.conf
    gpgconf --kill gpg-agent
    ```
 4. Prepare a GPG key and upload the public key to a key server.
    ```shell
    gpg --full-generate-key
-   gpg --list-secret-keys --keyid-format short   # KEY_ID is the 8 chars after "ed25519/" etc.
+   gpg --list-secret-keys --keyid-format long   # KEY_ID is the 16 chars after "ed25519/" etc.
    gpg --keyserver keyserver.ubuntu.com --send-keys <KEY_ID>
    ```
 
@@ -58,15 +59,18 @@ Release
    ```
    They are written to `~/.m2/repository/io/github/morayl/`. Delete them after checking
    so that other projects using `mavenLocal()` do not pick them up.
-3. Publish.
+3. Upload both modules to the Central Portal. This does not publish them yet.
    ```shell
    ORG_GRADLE_PROJECT_mavenCentralUsername="$(security find-generic-password -s maven-central-morayl -a mavenCentralUsername -w)" \
    ORG_GRADLE_PROJECT_mavenCentralPassword="$(security find-generic-password -s maven-central-morayl -a mavenCentralPassword -w)" \
    ./gradlew -Psigning.gnupg.keyName=<KEY_ID> \
-     :footprint:publishAndReleaseToMavenCentral :footprint-noop:publishAndReleaseToMavenCentral
+     :footprint:publishToMavenCentral :footprint-noop:publishToMavenCentral
    ```
-   To check the deployment on the Central Portal before releasing, use `publishToMavenCentral`
-   instead and press "Publish" at https://central.sonatype.com/publishing/deployments.
-4. After a while (usually 10-30 minutes), check that the version appears in
+4. Open https://central.sonatype.com/publishing/deployments, check that the deployments of
+   both `footprint` and `footprint-noop` are validated, then press "Publish" for both.
+   Publishing cannot be undone, so do not publish only one of them.
+   (`publishAndReleaseToMavenCentral` publishes without this check. If one module fails after
+   the other is released, only one of the pair is available for that version.)
+5. After a while (usually 10-30 minutes), check that the version appears in
    https://repo1.maven.org/maven2/io/github/morayl/footprint/
-5. Tag the release commit (e.g. `release/footprint/2.1.0`) and push it.
+6. Tag the release commit (e.g. `release/footprint/2.1.0`) and push it.
