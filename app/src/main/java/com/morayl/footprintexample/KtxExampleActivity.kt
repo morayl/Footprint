@@ -66,7 +66,7 @@ class KtxExampleActivity : AppCompatActivity(R.layout.activity_ktx_exsample), Vi
     }
 
     override fun onClick(v: View) {
-        footprint() // [ExampleActivity#onClick:69]
+        footprint() // [KtxExampleActivity#onClick:69]
 
         when (v.id) {
             R.id.button_stacktrace -> {
