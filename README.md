@@ -30,10 +30,12 @@ repositories {
 }
 
 dependencies {
-    debugImplementation 'io.github.morayl:footprint:2.0.0'
-    releaseImplementation 'io.github.morayl:footprint-noop:2.0.0'
+    debugImplementation 'io.github.morayl:footprint:2.1.0'
+    releaseImplementation 'io.github.morayl:footprint-noop:2.1.0'
 }
 ```
+Requirements: minSdk 21 or later, Kotlin 2.0 or later.
+
 This library is suitable for bug investigation or log during development.  
 Major functions are a little bit slow, because using `stack trace`.  
 Recommend, using `debugImplementation` and remove footprint's codes before release build.   

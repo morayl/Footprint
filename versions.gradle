@@ -1,10 +1,13 @@
 ext{
     // sdk
-    compile_sdk_version = 33
-    min_sdk_version = 14
+    compile_sdk_version = 36
+    min_sdk_version = 21
 
     // footprint
-    footprint_version = "2.0.0"
+    footprint_version = "2.1.0"
+    // Kotlin stdlib version that footprint depends on.
+    // Kept low so that apps using older Kotlin can still use footprint.
+    footprint_kotlin_stdlib_version = "2.0.21"
 
     // footprint-java
     footprint_java_version = "1.5.0"

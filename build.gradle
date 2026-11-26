@@ -1,34 +1,18 @@
 // Top-level build file where you can add configuration options common to all sub-projects/modules.
 
-buildscript {
-    ext {
-        kotlin_version = '1.9.22'
-    }
-    repositories {
-        maven { url "https://plugins.gradle.org/m2/" }
-        mavenCentral()
-        google()
-    }
-    dependencies {
-        classpath 'com.android.tools.build:gradle:7.4.2'
-        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"
-
-        classpath 'io.github.gradle-nexus:publish-plugin:1.3.0'
-        classpath "org.jetbrains.dokka:dokka-gradle-plugin:1.9.10"
-    }
+plugins {
+    id 'com.android.application' version '9.5.3' apply false
+    id 'com.android.library' version '9.5.3' apply false
+    // AGP 9 has built-in Kotlin support. This only pins the Kotlin compiler version used by it.
+    id 'org.jetbrains.kotlin.android' version '2.4.21' apply false
+    id 'org.jetbrains.dokka-javadoc' version '2.3.0' apply false
+    id 'com.vanniktech.maven.publish' version '0.37.0' apply false
 }
-
-apply plugin: 'io.github.gradle-nexus.publish-plugin'
-apply from: "${rootDir}/scripts/publish-root.gradle"
 
 allprojects {
     apply from: "$project.rootDir/versions.gradle"
-    repositories {
-        mavenCentral()
-        google()
-    }
 }
 
-task clean(type: Delete) {
-    delete rootProject.buildDir
+tasks.register('clean', Delete) {
+    delete rootProject.layout.buildDirectory
 }
