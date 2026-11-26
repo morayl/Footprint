@@ -9,22 +9,29 @@ Releasing
 One-time setup
 --------------
 
+Credentials are kept in the macOS Keychain and passed to Gradle only when publishing
+(as `ORG_GRADLE_PROJECT_*` environment variables). Artifacts are signed with the local `gpg`
+command, so the private key stays in the GnuPG keyring and is never written to a file.
+
 1. Sign in to https://central.sonatype.com/ and check that the namespace `io.github.morayl` is verified.
-2. Generate a user token (Account > Generate User Token).
-3. Prepare a GPG key and upload the public key to a key server.
+2. Generate a user token at https://central.sonatype.com/usertoken and save it to the Keychain.
+   (`-w` at the end prompts for the value, so it is not left in the shell history.)
+   ```shell
+   security add-generic-password -s maven-central-morayl -a mavenCentralUsername -w
+   security add-generic-password -s maven-central-morayl -a mavenCentralPassword -w
+   ```
+3. Install pinentry-mac so that `gpg` called from Gradle can ask for the passphrase
+   (check "Save in Keychain" in the dialog to keep the passphrase in the Keychain).
+   ```shell
+   brew install pinentry-mac
+   echo "pinentry-program $(brew --prefix)/bin/pinentry-mac" >> ~/.gnupg/gpg-agent.conf
+   gpgconf --kill gpg-agent
+   ```
+4. Prepare a GPG key and upload the public key to a key server.
    ```shell
    gpg --full-generate-key
-   gpg --list-secret-keys --keyid-format short   # KEY_ID is the 8 chars after "rsa4096/" etc.
+   gpg --list-secret-keys --keyid-format short   # KEY_ID is the 8 chars after "ed25519/" etc.
    gpg --keyserver keyserver.ubuntu.com --send-keys <KEY_ID>
-   ```
-4. Add the following to `~/.gradle/gradle.properties` (never commit them).
-   ```properties
-   mavenCentralUsername=<user token username>
-   mavenCentralPassword=<user token password>
-   signingInMemoryKeyId=<KEY_ID (last 8 chars)>
-   signingInMemoryKeyPassword=<passphrase of the key>
-   # Output of `gpg --export-secret-keys --armor <KEY_ID>`. Join lines with "\n".
-   signingInMemoryKey=-----BEGIN PGP PRIVATE KEY BLOCK-----\n...\n-----END PGP PRIVATE KEY BLOCK-----
    ```
 
 Testing
@@ -49,9 +56,14 @@ Release
    ```shell
    ./gradlew :footprint:publishToMavenLocal :footprint-noop:publishToMavenLocal -PsignAllPublications=false
    ```
+   They are written to `~/.m2/repository/io/github/morayl/`. Delete them after checking
+   so that other projects using `mavenLocal()` do not pick them up.
 3. Publish.
    ```shell
-   ./gradlew :footprint:publishAndReleaseToMavenCentral :footprint-noop:publishAndReleaseToMavenCentral
+   ORG_GRADLE_PROJECT_mavenCentralUsername="$(security find-generic-password -s maven-central-morayl -a mavenCentralUsername -w)" \
+   ORG_GRADLE_PROJECT_mavenCentralPassword="$(security find-generic-password -s maven-central-morayl -a mavenCentralPassword -w)" \
+   ./gradlew -Psigning.gnupg.keyName=<KEY_ID> \
+     :footprint:publishAndReleaseToMavenCentral :footprint-noop:publishAndReleaseToMavenCentral
    ```
    To check the deployment on the Central Portal before releasing, use `publishToMavenCentral`
    instead and press "Publish" at https://central.sonatype.com/publishing/deployments.

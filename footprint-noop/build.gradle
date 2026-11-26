@@ -44,3 +44,8 @@ mavenPublishing {
         name = 'footprint-noop'
     }
 }
+
+signing {
+    // Sign with the local gpg command so that the private key stays in the GnuPG keyring. See RELEASING.md.
+    useGpgCmd()
+}
