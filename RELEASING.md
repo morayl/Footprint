@@ -20,19 +20,19 @@ command, so the private key stays in the GnuPG keyring and is never written to a
    security add-generic-password -s maven-central-morayl -a mavenCentralUsername -w
    security add-generic-password -s maven-central-morayl -a mavenCentralPassword -w
    ```
-3. Install pinentry-mac so that `gpg` called from Gradle can ask for the passphrase
+3. Prepare a GPG key and upload the public key to a key server.
+   ```shell
+   gpg --full-generate-key
+   gpg --list-secret-keys --keyid-format long   # KEY_ID is the 16 chars after "ed25519/" etc.
+   gpg --keyserver keyserver.ubuntu.com --send-keys <KEY_ID>
+   ```
+4. Install pinentry-mac so that `gpg` called from Gradle can ask for the passphrase
    (check "Save in Keychain" in the dialog to keep the passphrase in the Keychain).
    ```shell
    brew install pinentry-mac
    grep pinentry-program ~/.gnupg/gpg-agent.conf   # If a line exists, replace it instead of appending.
    echo "pinentry-program $(brew --prefix)/bin/pinentry-mac" >> ~/.gnupg/gpg-agent.conf
    gpgconf --kill gpg-agent
-   ```
-4. Prepare a GPG key and upload the public key to a key server.
-   ```shell
-   gpg --full-generate-key
-   gpg --list-secret-keys --keyid-format long   # KEY_ID is the 16 chars after "ed25519/" etc.
-   gpg --keyserver keyserver.ubuntu.com --send-keys <KEY_ID>
    ```
 
 Testing
@@ -48,6 +48,8 @@ Footprint writes logs with `android.util.Log`, so how logs look cannot be checke
 Run the sample app (`app`) on a device or emulator and check logcat with the tag `Footprint`.
 The expected output is written as comments in
 [KtxExampleActivity.kt](/app/src/main/java/com/morayl/footprintexample/KtxExampleActivity.kt).
+Line numbers in the comments (e.g. `Footprint.kt:293`) shift when the files are edited,
+so update them to match the logcat output.
 
 Release
 -------
