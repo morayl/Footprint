@@ -77,10 +77,15 @@ Release
    Check that `minCompileSdk` in the AAR metadata is the minSdk (21), not the compileSdk,
    so that apps are not forced to raise their compileSdk.
    ```shell
-   unzip -p ~/.m2/repository/io/github/morayl/footprint/<VERSION>/footprint-<VERSION>.aar \
-     META-INF/com/android/build/gradle/aar-metadata.properties | grep minCompileSdk
+   for a in footprint footprint-noop; do
+     unzip -p ~/.m2/repository/io/github/morayl/$a/<VERSION>/$a-<VERSION>.aar \
+       META-INF/com/android/build/gradle/aar-metadata.properties | grep minCompileSdk
+   done
    ```
-   Delete them after checking
+   Then make a small app outside this repository that depends on `io.github.morayl:footprint` (debug) and
+   `footprint-noop` (release) from `mavenLocal()`, with a compileSdk lower than this repository and the oldest
+   supported Kotlin (2.0). Check that `assembleDebug assembleRelease` passes.
+   Delete the local artifacts after checking
    so that other projects using `mavenLocal()` do not pick up the unsigned artifacts.
    ```shell
    rm -rf ~/.m2/repository/io/github/morayl/footprint ~/.m2/repository/io/github/morayl/footprint-noop
@@ -95,12 +100,10 @@ Release
    whose `PATH` may not include `gpg` (signing then fails with "A problem occurred starting process 'command 'gpg''").
 4. Open https://central.sonatype.com/publishing/deployments. Both modules are uploaded as one deployment.
    Check that it is validated and contains both `footprint` and `footprint-noop`, then press "Publish".
+   (If they are split into two deployments, publish both, not only one.)
    Publishing cannot be undone.
    (`publishAndReleaseToMavenCentral` publishes without this check.)
 5. After a while (usually 10-30 minutes), check that the version appears in
    https://repo1.maven.org/maven2/io/github/morayl/footprint/
-6. Then check that apps can use the published version. Make a small app outside this repository that depends on
-   `io.github.morayl:footprint` (debug) and `footprint-noop` (release) from `mavenCentral()` only,
-   and build it with `assembleDebug assembleRelease`. Also build it with compileSdk lower than this repository
-   to make sure the AAR metadata does not require a newer compileSdk.
-7. Tag the release commit (e.g. `release/footprint/2.1.0`) and push it.
+6. Build the small app from step 2 again with `mavenCentral()` only (without `mavenLocal()`).
+7. Tag the release commit as `release/footprint/<VERSION>` and push it.
