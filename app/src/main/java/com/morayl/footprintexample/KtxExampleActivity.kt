@@ -111,7 +111,7 @@ private fun ExampleScreen() {
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             SampleButton("Stacktrace") {
-                // In a lambda such as onClick, the caller is the lambda.
+                // In a lambda such as onClick, the method name is the one the compiler gives (Outer$lambda$...). The file and line are correct.
                 footprint() // [KtxExampleActivityKt#ExampleScreen$lambda$0$0$0$0:115]
                 logStacktrace()
             }
