@@ -42,6 +42,11 @@ command, so the private key stays in the GnuPG keyring and is never written to a
    echo "pinentry-program $(brew --prefix)/bin/pinentry-mac" >> ~/.gnupg/gpg-agent.conf
    gpgconf --kill gpg-agent
    ```
+5. Set the key ID for this machine in `~/.gradle/gradle.properties`.
+   It is a public key ID, and it differs per machine, so it is not committed to the repository.
+   ```properties
+   signing.gnupg.keyName=<KEY_ID>
+   ```
 
 Testing
 -------
@@ -76,8 +81,7 @@ Release
    ```shell
    ORG_GRADLE_PROJECT_mavenCentralUsername="$(security find-generic-password -s maven-central-morayl -a mavenCentralUsername -w)" \
    ORG_GRADLE_PROJECT_mavenCentralPassword="$(security find-generic-password -s maven-central-morayl -a mavenCentralPassword -w)" \
-   ./gradlew -Psigning.gnupg.keyName=<KEY_ID> \
-     :footprint:publishToMavenCentral :footprint-noop:publishToMavenCentral
+   ./gradlew :footprint:publishToMavenCentral :footprint-noop:publishToMavenCentral
    ```
 4. Open https://central.sonatype.com/publishing/deployments, check that the deployments of
    both `footprint` and `footprint-noop` are validated, then press "Publish" for both.
