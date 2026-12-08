@@ -12,6 +12,11 @@ android {
     defaultConfig {
         minSdkVersion min_sdk_version
         consumerProguardFiles "consumer-rules.pro"
+        // AGP 9 writes compileSdk here by default, which forces apps to use the same compileSdk.
+        // Footprint uses no newer APIs, so apps only need minSdk.
+        aarMetadata {
+            minCompileSdk = min_sdk_version
+        }
     }
 
     buildTypes {

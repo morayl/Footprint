@@ -30,8 +30,8 @@ repositories {
 }
 
 dependencies {
-    debugImplementation 'io.github.morayl:footprint:2.1.0'
-    releaseImplementation 'io.github.morayl:footprint-noop:2.1.0'
+    debugImplementation 'io.github.morayl:footprint:2.1.1'
+    releaseImplementation 'io.github.morayl:footprint-noop:2.1.1'
 }
 ```
 Requirements: minSdk 21 or later, Kotlin 2.0 or later.

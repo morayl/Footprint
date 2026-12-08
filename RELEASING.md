@@ -73,7 +73,14 @@ Release
    ```shell
    ./gradlew :footprint:publishToMavenLocal :footprint-noop:publishToMavenLocal -PsignAllPublications=false
    ```
-   They are written to `~/.m2/repository/io/github/morayl/`. Delete them after checking
+   They are written to `~/.m2/repository/io/github/morayl/`.
+   Check that `minCompileSdk` in the AAR metadata is the minSdk (21), not the compileSdk,
+   so that apps are not forced to raise their compileSdk.
+   ```shell
+   unzip -p ~/.m2/repository/io/github/morayl/footprint/<VERSION>/footprint-<VERSION>.aar \
+     META-INF/com/android/build/gradle/aar-metadata.properties | grep minCompileSdk
+   ```
+   Delete them after checking
    so that other projects using `mavenLocal()` do not pick up the unsigned artifacts.
    ```shell
    rm -rf ~/.m2/repository/io/github/morayl/footprint ~/.m2/repository/io/github/morayl/footprint-noop
@@ -82,13 +89,18 @@ Release
    ```shell
    ORG_GRADLE_PROJECT_mavenCentralUsername="$(security find-generic-password -s maven-central-morayl -a mavenCentralUsername -w)" \
    ORG_GRADLE_PROJECT_mavenCentralPassword="$(security find-generic-password -s maven-central-morayl -a mavenCentralPassword -w)" \
-   ./gradlew :footprint:publishToMavenCentral :footprint-noop:publishToMavenCentral
+   ./gradlew --no-daemon :footprint:publishToMavenCentral :footprint-noop:publishToMavenCentral
    ```
-4. Open https://central.sonatype.com/publishing/deployments, check that the deployments of
-   both `footprint` and `footprint-noop` are validated, then press "Publish" for both.
-   Publishing cannot be undone, so do not publish only one of them.
-   (`publishAndReleaseToMavenCentral` publishes without this check. If one module fails after
-   the other is released, only one of the pair is available for that version.)
+   `--no-daemon` avoids reusing a Gradle daemon started by Android Studio,
+   whose `PATH` may not include `gpg` (signing then fails with "A problem occurred starting process 'command 'gpg''").
+4. Open https://central.sonatype.com/publishing/deployments. Both modules are uploaded as one deployment.
+   Check that it is validated and contains both `footprint` and `footprint-noop`, then press "Publish".
+   Publishing cannot be undone.
+   (`publishAndReleaseToMavenCentral` publishes without this check.)
 5. After a while (usually 10-30 minutes), check that the version appears in
    https://repo1.maven.org/maven2/io/github/morayl/footprint/
-6. Tag the release commit (e.g. `release/footprint/2.1.0`) and push it.
+6. Then check that apps can use the published version. Make a small app outside this repository that depends on
+   `io.github.morayl:footprint` (debug) and `footprint-noop` (release) from `mavenCentral()` only,
+   and build it with `assembleDebug assembleRelease`. Also build it with compileSdk lower than this repository
+   to make sure the AAR metadata does not require a newer compileSdk.
+7. Tag the release commit (e.g. `release/footprint/2.1.0`) and push it.
