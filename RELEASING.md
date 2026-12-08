@@ -59,6 +59,7 @@ Run with JDK 21 (`JAVA_HOME`).
 
 Footprint writes logs with `android.util.Log`, so how logs look cannot be checked by JVM unit tests.
 Run the sample app (`app`) on a device or emulator and check logcat with the tag `Footprint`.
+The sample app needs API 24 or later (Compose), though the libraries support API 21.
 Android Studio 2026.2.3 (Rabbit 3) or later is needed to open this project (AGP 9.5.3).
 The expected output is written as comments in
 [KtxExampleActivity.kt](/app/src/main/java/com/morayl/footprintexample/KtxExampleActivity.kt).
