@@ -2,43 +2,65 @@ package com.morayl.footprintexample
 
 import android.content.Intent
 import android.os.Bundle
-import android.view.View
-import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.LocalActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import com.morayl.footprint.*
 
 /**
  * You can see examples.
  * Launch this activity and see Logcat. (Default LogTag is "Footprint")
  */
-class KtxExampleActivity : AppCompatActivity(R.layout.activity_ktx_exsample), View.OnClickListener {
+class KtxExampleActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge()
         super.onCreate(savedInstanceState)
 
         // You write put this.
-        footprint() // [KtxExampleActivity#onCreate:19]
+        footprint() // [KtxExampleActivity#onCreate:41]
 
         // A param.
         footprint("You can leave message.")
-        // [KtxExampleActivity#onCreate:22] You can leave message.
+        // [KtxExampleActivity#onCreate:44] You can leave message.
 
         // Params.
         footprint("You can leave multiple params like", this::class.java, 5, false, "test")
-        // [KtxExampleActivity#onCreate:26] You can leave multiple params like class com.morayl.footprintexample.KtxExampleActivity 5 false test
+        // [KtxExampleActivity#onCreate:48] You can leave multiple params like class com.morayl.footprintexample.KtxExampleActivity 5 false test
 
         // With setting LogPriority.
         footprint("You can leave message with set LogPriority", priority = LogPriority.ERROR)
-        // [KtxExampleActivity#onCreate:30] You can leave message with set LogPriority (With red colored log.)
+        // [KtxExampleActivity#onCreate:52] You can leave message with set LogPriority (With red colored log.)
 
         // Show address when you put object(To be exact, output the toString())
         footprint(this)
-        // [KtxExampleActivity#onCreate:34] com.morayl.footprintexample.KtxExampleActivity@f7ae936
+        // [KtxExampleActivity#onCreate:56] com.morayl.footprintexample.KtxExampleActivity@f7ae936
 
         // Stand out log in many footprints log
         accentFootprint()
-        // [KtxExampleActivity#onCreate:38] (With red colored log.)
+        // [KtxExampleActivity#onCreate:60] (With red colored log.)
         accentFootprint("stand out", "log", 500)
-        // [KtxExampleActivity#onCreate:40] stand out log 500 (With red colored log.)
+        // [KtxExampleActivity#onCreate:62] stand out log 500 (With red colored log.)
 
         // Just show log. It's faster than leave because it's not use stacktrace.
         simpleFootprint("simple")
@@ -50,183 +72,211 @@ class KtxExampleActivity : AppCompatActivity(R.layout.activity_ktx_exsample), Vi
 
         // Log receiver with receiving
         val floatValue: Float = 3.5f.withFootprint()
-        // [KtxExampleActivity#onCreate:52] 3.5
+        // [KtxExampleActivity#onCreate:74] 3.5
         val textAndNumber: String = "sample text and float:$floatValue".withFootprint()
-        // [KtxExampleActivity#onCreate:54] sample text and float:3.5
+        // [KtxExampleActivity#onCreate:76] sample text and float:3.5
         footprint(textAndNumber)
-        // [KtxExampleActivity#onCreate:56] sample text and float:3.5
+        // [KtxExampleActivity#onCreate:78] sample text and float:3.5
         val text: String = "sample text".withFootprint { it.length }
-        // [KtxExampleActivity#onCreate:58] 11
+        // [KtxExampleActivity#onCreate:80] 11
         val intValue: Int = 100.withSimpleFootprint()
         // 100
         val intValue2: Int = 100.withSimpleFootprint { "Number is $it" }
         // Number is 100
 
-        initButtons()
+        setContent {
+            SampleTheme {
+                ExampleScreen()
+            }
+        }
     }
+}
 
-    override fun onClick(v: View) {
-        footprint() // [KtxExampleActivity#onClick:69]
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ExampleScreen() {
+    // You can also put it in a Composable. It is logged every time the Composable is (re)composed.
+    footprint("composed") // [KtxExampleActivityKt#ExampleScreen:99] composed
 
-        when (v.id) {
-            R.id.button_stacktrace -> {
-                try {
-                    val str: String? = null
-                    str!!.length
-                } catch (e: NullPointerException) {
-                    // You can log stacktrace.
-                    e.stacktraceFootprint()
-                    /*
-                     [KtxExampleActivity#onClick:78] java.lang.NullPointerException
-                     at com.morayl.footprintexample.KtxExampleActivity.onClick(KtxExampleActivity.kt:75)
-                     at android.view.View.performClick(View.java:7155)
-                     at android.view.View.performClickInternal(View.java:7132)
-                     at android.view.View.access$3500(View.java:816)
-                     at android.view.View$PerformClick.run(View.java:27461)
-                     at android.os.Handler.handleCallback(Handler.java:883)
-                     at android.os.Handler.dispatchMessage(Handler.java:100)
-                     at android.os.Looper.loop(Looper.java:214)
-                     at android.app.ActivityThread.main(ActivityThread.java:7890)
-                     at java.lang.reflect.Method.invoke(Native Method)
-                     at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:492)
-                     at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:960)
-                     */
-                }
-
-                // You can also use with no params. You can see callers.
-                stacktraceFootprint()
-                /*
-                 [KtxExampleActivity#onClick:97] java.lang.Throwable
-                 at com.morayl.footprint.FootprintKt.stacktraceFootprint(Footprint.kt:293)
-                 at com.morayl.footprint.FootprintKt.stacktraceFootprint$default(Footprint.kt:291)
-                 at com.morayl.footprintexample.KtxExampleActivity.onClick(KtxExampleActivity.kt:97)
-                 at android.view.View.performClick(View.java:7155)
-                 at android.view.View.performClickInternal(View.java:7132)
-                 at android.view.View.access$3500(View.java:816)
-                 at android.view.View$PerformClick.run(View.java:27461)
-                 at android.os.Handler.handleCallback(Handler.java:883)
-                 at android.os.Handler.dispatchMessage(Handler.java:100)
-                 at android.os.Looper.loop(Looper.java:214)
-                 at android.app.ActivityThread.main(ActivityThread.java:7890)
-                 at java.lang.reflect.Method.invoke(Native Method)
-                 at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:492)
-                 at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:960)
-                 */
+    val activity = LocalActivity.current
+    Scaffold(
+        topBar = { TopAppBar(title = { Text("Footprint") }) },
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(innerPadding)
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            SampleButton("Stacktrace") {
+                // In a lambda such as onClick, the caller is the lambda.
+                footprint() // [KtxExampleActivityKt#ExampleScreen$lambda$0$0$0$0:115]
+                logStacktrace()
             }
-            R.id.button_json -> {
-                val innerDataClass = SampleData2("name", 3, 5.5f)
-                val dataClass = SampleData("hoge", "fuga", 5, true, innerDataClass)
-
-                // Log json.
-                jsonFootprint(dataClass)
-                /*
-                 [KtxExampleActivity#onClick:121]
-                 {
-                    "value1": "hoge",
-                    "value2": "fuga",
-                    "value3": 5,
-                    "value4": true,
-                    "value5": {
-                        "count": 3,
-                        "float": 5.5,
-                        "name": "name"
-                    }
-                 }
-                 */
-
-                // Log json with receiving
-                val dataClass2 = SampleData("hoge2", "fuga2", 5, false, innerDataClass).withJsonFootprint()
-                /*
-                [KtxExampleActivity#onClick:138]
-                 {
-                    "value1": "hoge2",
-                    "value2": "fuga2",
-                    "value3": 5,
-                    "value4": false,
-                    "value5": {
-                        "count": 3,
-                        "float": 5.5,
-                        "name": "name"
-                    }
-                 }
-                 */
-                footprint(dataClass2.value1, dataClass2.value2, dataClass2.value3, dataClass2.value4, dataClass2.value5.name)
-                // [KtxExampleActivity#onClick:153] hoge2 fuga2 5 false name
-                val dataClass3 = SampleData("hoge2", "fuga2", 5, false, innerDataClass).withJsonFootprint { it.value5 }
-                /*
-                [KtxExampleActivity#onClick:155]
-                 {
-                    "count": 3,
-                    "float": 5.5,
-                    "name": "name"
-                }
-                 */
-            }
-            R.id.button_key_values -> {
-                val isCorrect = true
-                val wasCorrect = false
-                // Log pair.
-                pairFootprint("isCorrect" to isCorrect, "wasCorrect" to wasCorrect)
-                /*
-                [KtxExampleActivity#onClick:169]
-                isCorrect : true
-                wasCorrect : false
-                 */
-                pairFootprint("first" to 1, "second" to "secondValue", "third" to 3.toString())
-                /*
-                [KtxExampleActivity#onClick:175]
-                first : 1
-                second : secondValue
-                third : 3
-                 */
-            }
-            R.id.button_configure -> {
+            SampleButton("Json") { logJson() }
+            SampleButton("Key values") { logKeyValues() }
+            SampleButton("Configure") {
                 // You can configure Footprint. All params have default, You can set only you want to change.
                 // More information of params, see method declaration.
                 configFootprint(
-                        enable = true,
-                        logTag = "FootprintConfigured",
-                        logPriority = LogPriority.ERROR,
-                        showInternalJsonException = true,
-                        forceSimple = true,
-                        stacktraceLogLogPriority = LogPriority.DEBUG,
-                        jsonIndentCount = 2
+                    enable = true,
+                    logTag = "FootprintConfigured",
+                    logPriority = LogPriority.ERROR,
+                    showInternalJsonException = true,
+                    forceSimple = true,
+                    stacktraceLogLogPriority = LogPriority.DEBUG,
+                    jsonIndentCount = 2
                 )
-                recreate()
+                activity?.recreate()
             }
-            R.id.button_configure_default -> {
+            SampleButton("Configure default") {
                 configFootprint(
-                        enable = true,
-                        logTag = "Footprint",
-                        logPriority = LogPriority.DEBUG,
-                        showInternalJsonException = false,
-                        forceSimple = false,
-                        stacktraceLogLogPriority = LogPriority.ERROR,
-                        jsonIndentCount = 4
+                    enable = true,
+                    logTag = "Footprint",
+                    logPriority = LogPriority.DEBUG,
+                    showInternalJsonException = false,
+                    forceSimple = false,
+                    stacktraceLogLogPriority = LogPriority.ERROR,
+                    jsonIndentCount = 4
                 )
-                recreate()
+                activity?.recreate()
+            }
+            SampleButton("Java sample") {
+                activity?.startActivity(Intent(activity, ExampleActivity::class.java))
             }
         }
     }
+}
 
-    private fun initButtons() {
-        findViewById<View>(R.id.button_stacktrace).setOnClickListener(this)
-        findViewById<View>(R.id.button_json).setOnClickListener(this)
-        findViewById<View>(R.id.button_key_values).setOnClickListener(this)
-        findViewById<View>(R.id.button_configure).setOnClickListener(this)
-        findViewById<View>(R.id.button_configure_default).setOnClickListener(this)
-        findViewById<View>(R.id.button_java_sample).setOnClickListener {
-            startActivity(Intent(this, ExampleActivity::class.java))
-        }
+private fun logStacktrace() {
+    try {
+        val str: String? = null
+        str!!.length
+    } catch (e: NullPointerException) {
+        // You can log stacktrace.
+        e.stacktraceFootprint()
+        /*
+         [KtxExampleActivityKt#logStacktrace:159] java.lang.NullPointerException
+         at com.morayl.footprintexample.KtxExampleActivityKt.logStacktrace(KtxExampleActivity.kt:156)
+         at com.morayl.footprintexample.KtxExampleActivityKt.ExampleScreen$lambda$0$0$0$0(KtxExampleActivity.kt:116)
+         at com.morayl.footprintexample.KtxExampleActivityKt.$r8$lambda$HA-E3RUi_Oic_5rv8r7iobYWenE(KtxExampleActivity.kt:0)
+         at com.morayl.footprintexample.KtxExampleActivityKt$$ExternalSyntheticLambda1.invoke(D8$$SyntheticClass:0)
+         at androidx.compose.foundation.AbstractClickableNode.performClick(Clickable.kt:1694)
+         ...
+         */
     }
 
-    private data class SampleData(val value1: String,
-                                  val value2: String,
-                                  val value3: Int,
-                                  val value4: Boolean,
-                                  val value5: SampleData2)
-
-    private data class SampleData2(val name: String,
-                                   val count: Int,
-                                   val float: Float)
+    // You can also use with no params. You can see callers.
+    stacktraceFootprint()
+    /*
+     [KtxExampleActivityKt#logStacktrace:172] java.lang.Throwable
+     at com.morayl.footprint.FootprintKt.stacktraceFootprint(Footprint.kt:293)
+     at com.morayl.footprint.FootprintKt.stacktraceFootprint$default(Footprint.kt:291)
+     at com.morayl.footprintexample.KtxExampleActivityKt.logStacktrace(KtxExampleActivity.kt:172)
+     at com.morayl.footprintexample.KtxExampleActivityKt.ExampleScreen$lambda$0$0$0$0(KtxExampleActivity.kt:116)
+     at com.morayl.footprintexample.KtxExampleActivityKt.$r8$lambda$HA-E3RUi_Oic_5rv8r7iobYWenE(KtxExampleActivity.kt:0)
+     at com.morayl.footprintexample.KtxExampleActivityKt$$ExternalSyntheticLambda1.invoke(D8$$SyntheticClass:0)
+     at androidx.compose.foundation.AbstractClickableNode.performClick(Clickable.kt:1694)
+     ...
+     */
 }
+
+private fun logJson() {
+    val innerDataClass = SampleData2("name", 3, 5.5f)
+    val dataClass = SampleData("hoge", "fuga", 5, true, innerDataClass)
+
+    // Log json.
+    jsonFootprint(dataClass)
+    /*
+     [KtxExampleActivityKt#logJson:191]
+     {
+        "value1": "hoge",
+        "value2": "fuga",
+        "value3": 5,
+        "value4": true,
+        "value5": {
+            "count": 3,
+            "float": 5.5,
+            "name": "name"
+        }
+     }
+     */
+
+    // Log json with receiving
+    val dataClass2 = SampleData("hoge2", "fuga2", 5, false, innerDataClass).withJsonFootprint()
+    /*
+    [KtxExampleActivityKt#logJson:208]
+     {
+        "value1": "hoge2",
+        "value2": "fuga2",
+        "value3": 5,
+        "value4": false,
+        "value5": {
+            "count": 3,
+            "float": 5.5,
+            "name": "name"
+        }
+     }
+     */
+    footprint(dataClass2.value1, dataClass2.value2, dataClass2.value3, dataClass2.value4, dataClass2.value5.name)
+    // [KtxExampleActivityKt#logJson:223] hoge2 fuga2 5 false name
+    val dataClass3 = SampleData("hoge2", "fuga2", 5, false, innerDataClass).withJsonFootprint { it.value5 }
+    /*
+    [KtxExampleActivityKt#logJson:225]
+     {
+        "count": 3,
+        "float": 5.5,
+        "name": "name"
+    }
+     */
+}
+
+private fun logKeyValues() {
+    val isCorrect = true
+    val wasCorrect = false
+    // Log pair.
+    pairFootprint("isCorrect" to isCorrect, "wasCorrect" to wasCorrect)
+    /*
+    [KtxExampleActivityKt#logKeyValues:240]
+    isCorrect : true
+    wasCorrect : false
+     */
+    pairFootprint("first" to 1, "second" to "secondValue", "third" to 3.toString())
+    /*
+    [KtxExampleActivityKt#logKeyValues:246]
+    first : 1
+    second : secondValue
+    third : 3
+     */
+}
+
+@Composable
+private fun SampleButton(text: String, onClick: () -> Unit) {
+    Button(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
+        Text(text)
+    }
+}
+
+@Composable
+private fun SampleTheme(content: @Composable () -> Unit) {
+    MaterialTheme(
+        colorScheme = if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme(),
+        content = content,
+    )
+}
+
+private data class SampleData(
+    val value1: String,
+    val value2: String,
+    val value3: Int,
+    val value4: Boolean,
+    val value5: SampleData2,
+)
+
+private data class SampleData2(
+    val name: String,
+    val count: Int,
+    val float: Float,
+)
