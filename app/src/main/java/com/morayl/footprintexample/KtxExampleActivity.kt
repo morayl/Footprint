@@ -161,9 +161,6 @@ private fun logStacktrace() {
          [KtxExampleActivityKt#logStacktrace:159] java.lang.NullPointerException
          at com.morayl.footprintexample.KtxExampleActivityKt.logStacktrace(KtxExampleActivity.kt:156)
          at com.morayl.footprintexample.KtxExampleActivityKt.ExampleScreen$lambda$0$0$0$0(KtxExampleActivity.kt:116)
-         at com.morayl.footprintexample.KtxExampleActivityKt.$r8$lambda$HA-E3RUi_Oic_5rv8r7iobYWenE(KtxExampleActivity.kt:0)
-         at com.morayl.footprintexample.KtxExampleActivityKt$$ExternalSyntheticLambda1.invoke(D8$$SyntheticClass:0)
-         at androidx.compose.foundation.AbstractClickableNode.performClick(Clickable.kt:1694)
          ...
          */
     }
@@ -171,14 +168,11 @@ private fun logStacktrace() {
     // You can also use with no params. You can see callers.
     stacktraceFootprint()
     /*
-     [KtxExampleActivityKt#logStacktrace:172] java.lang.Throwable
+     [KtxExampleActivityKt#logStacktrace:169] java.lang.Throwable
      at com.morayl.footprint.FootprintKt.stacktraceFootprint(Footprint.kt:293)
      at com.morayl.footprint.FootprintKt.stacktraceFootprint$default(Footprint.kt:291)
-     at com.morayl.footprintexample.KtxExampleActivityKt.logStacktrace(KtxExampleActivity.kt:172)
+     at com.morayl.footprintexample.KtxExampleActivityKt.logStacktrace(KtxExampleActivity.kt:169)
      at com.morayl.footprintexample.KtxExampleActivityKt.ExampleScreen$lambda$0$0$0$0(KtxExampleActivity.kt:116)
-     at com.morayl.footprintexample.KtxExampleActivityKt.$r8$lambda$HA-E3RUi_Oic_5rv8r7iobYWenE(KtxExampleActivity.kt:0)
-     at com.morayl.footprintexample.KtxExampleActivityKt$$ExternalSyntheticLambda1.invoke(D8$$SyntheticClass:0)
-     at androidx.compose.foundation.AbstractClickableNode.performClick(Clickable.kt:1694)
      ...
      */
 }
@@ -190,7 +184,7 @@ private fun logJson() {
     // Log json.
     jsonFootprint(dataClass)
     /*
-     [KtxExampleActivityKt#logJson:191]
+     [KtxExampleActivityKt#logJson:185]
      {
         "value1": "hoge",
         "value2": "fuga",
@@ -207,7 +201,7 @@ private fun logJson() {
     // Log json with receiving
     val dataClass2 = SampleData("hoge2", "fuga2", 5, false, innerDataClass).withJsonFootprint()
     /*
-    [KtxExampleActivityKt#logJson:208]
+    [KtxExampleActivityKt#logJson:202]
      {
         "value1": "hoge2",
         "value2": "fuga2",
@@ -221,10 +215,10 @@ private fun logJson() {
      }
      */
     footprint(dataClass2.value1, dataClass2.value2, dataClass2.value3, dataClass2.value4, dataClass2.value5.name)
-    // [KtxExampleActivityKt#logJson:223] hoge2 fuga2 5 false name
+    // [KtxExampleActivityKt#logJson:217] hoge2 fuga2 5 false name
     val dataClass3 = SampleData("hoge2", "fuga2", 5, false, innerDataClass).withJsonFootprint { it.value5 }
     /*
-    [KtxExampleActivityKt#logJson:225]
+    [KtxExampleActivityKt#logJson:219]
      {
         "count": 3,
         "float": 5.5,
@@ -239,13 +233,13 @@ private fun logKeyValues() {
     // Log pair.
     pairFootprint("isCorrect" to isCorrect, "wasCorrect" to wasCorrect)
     /*
-    [KtxExampleActivityKt#logKeyValues:240]
+    [KtxExampleActivityKt#logKeyValues:234]
     isCorrect : true
     wasCorrect : false
      */
     pairFootprint("first" to 1, "second" to "secondValue", "third" to 3.toString())
     /*
-    [KtxExampleActivityKt#logKeyValues:246]
+    [KtxExampleActivityKt#logKeyValues:240]
     first : 1
     second : secondValue
     third : 3
