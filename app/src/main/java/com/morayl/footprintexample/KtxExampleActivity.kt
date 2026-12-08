@@ -66,7 +66,7 @@ class KtxExampleActivity : AppCompatActivity(R.layout.activity_ktx_exsample), Vi
     }
 
     override fun onClick(v: View) {
-        footprint() // [ExampleActivity#onClick:69]
+        footprint() // [KtxExampleActivity#onClick:69]
 
         when (v.id) {
             R.id.button_stacktrace -> {
@@ -97,9 +97,9 @@ class KtxExampleActivity : AppCompatActivity(R.layout.activity_ktx_exsample), Vi
                 stacktraceFootprint()
                 /*
                  [KtxExampleActivity#onClick:97] java.lang.Throwable
-                 at com.morayl.footprintktx.FootprintKt.stacktraceFootprint(Footprint.kt:238)
-                 at com.morayl.footprintktx.FootprintKt.stacktraceFootprint$default(Footprint.kt:236)
-                 at com.morayl.footprintexample.KtxExampleActivity.onClick(KtxExampleActivity.kt:91)
+                 at com.morayl.footprint.FootprintKt.stacktraceFootprint(Footprint.kt:293)
+                 at com.morayl.footprint.FootprintKt.stacktraceFootprint$default(Footprint.kt:291)
+                 at com.morayl.footprintexample.KtxExampleActivity.onClick(KtxExampleActivity.kt:97)
                  at android.view.View.performClick(View.java:7155)
                  at android.view.View.performClickInternal(View.java:7132)
                  at android.view.View.access$3500(View.java:816)

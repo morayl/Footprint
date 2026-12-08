@@ -1,0 +1,2 @@
+- How to test: see "Testing" in [RELEASING.md](RELEASING.md).
+- Skipped-decisions list: none (intentional tradeoffs are written in commit messages as `AI: Tradeoff`).

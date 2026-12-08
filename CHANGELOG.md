@@ -1,6 +1,28 @@
 Change Log
 ==========
 
+Version 2.1.1 *(2026-12-08)*
+----------------------------
+
+### Fix
+ * Apps no longer need compile sdk version 36 to use Footprint. (2.1.0 required it.)
+
+Version 2.1.0 *(2026-12-08)*
+----------------------------
+
+### **Importance notice**
+ * Apps using this version must use compile sdk version 36 or later. Use 2.1.1 instead.
+ * Minimum SDK version is raised 14 -> 21.
+ * Built with Kotlin 2.4 (language/api version 2.0). Kotlin 2.0 or later is required. Kotlin stdlib dependency is updated 1.9.22 -> 2.0.21.
+
+### Fix
+ * `stacktraceFootprint()` (without receiver) now shows the link to the line of code on the first line, so that it is clickable in logcat.
+ * `pairFootprint` does not build the message when Footprint is disabled.
+
+### Other updates
+ * Update compile sdk version 33 -> 36.
+ * Publish to Maven Central via Central Portal (OSSRH has been shut down).
+
 Version 2.0.0 *(2024-02-10)*
 ----------------------------
 

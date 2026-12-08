@@ -10,7 +10,7 @@ import org.json.JSONObject
 
 /**
  * Leave footprint.
- * Footprint-ktx is a library for debugging Android-Kotlin.
+ * Footprint is a library for debugging Android-Kotlin.
  *
  * You just use [footprint], logcat shows "[ClassName#MethodName:LineNumber] + (links to the line of code)".
  * Actually displayed as "[ClassName#MethodName:LineNumber] + (FileName:LineNumber)".
@@ -24,6 +24,10 @@ import org.json.JSONObject
  * if you call a lot at short intervals like a long "for" statement.
  * You can use [simpleFootprint], which is faster than [footprint]
  * because it doesn't use [StackTraceElement]. (It doesn't log "[ClassName#MethodName:LineNumber]+ (links to the line of code)".)
+ *
+ * Frames in files whose name starts with "Footprint" are not treated as the caller.
+ * So if you wrap Footprint in your own file such as "FootprintWrapper.kt",
+ * the log shows the caller of your wrapper, not the wrapper itself.
  *
  * (In Java, You "can" use to write FootprintKt.~ but it's not useful.)
  */
@@ -256,10 +260,12 @@ fun <T> T.withSimpleFootprint(
  * @param logTag (Optional) Logcat-log's tag of this log.
  */
 fun pairFootprint(vararg pairs: Pair<String, Any?>, priority: LogPriority = defaultLogPriority, logTag: String = defaultLogTag) {
-    val message = pairs.joinToString(separator = "\n", prefix = "\n") {
-        "${it.first} : ${it.second}"
+    if (enableInternal) {
+        val message = pairs.joinToString(separator = "\n", prefix = "\n") {
+            "${it.first} : ${it.second}"
+        }
+        linkFirstFootprint(message, priority = priority, logTag = logTag)
     }
-    linkFirstFootprint(message, priority = priority, logTag = logTag)
 }
 
 /**
@@ -284,7 +290,7 @@ fun Throwable.stacktraceFootprint(priority: LogPriority = defaultStackTraceLogLe
  */
 fun stacktraceFootprint(priority: LogPriority = defaultStackTraceLogLevel, logTag: String = defaultLogTag) {
     if (enableInternal) {
-        footprint(Log.getStackTraceString(Throwable()), priority = priority, logTag = logTag)
+        linkFirstFootprint(Log.getStackTraceString(Throwable()), priority = priority, logTag = logTag)
     }
 }
 
@@ -349,9 +355,22 @@ private fun getMetaInfo(): MetaInfo? {
     }
     // Get stackTraceElement array. // 0: VM, 1: Thread, 2: This method, 3: Caller of this method...
     val elements = Thread.currentThread().stackTrace
-    for (i in 2 until elements.size) {
+    return findCallerElement(elements, startIndex = 2)?.let { getMetaInfo(it) }
+}
+
+/**
+ * Find the caller of Footprint from [elements].
+ * Frames in files whose name starts with "Footprint" (this library and user's wrappers like "FootprintWrapper.kt")
+ * and frames without file name are skipped.
+ *
+ * @param elements Stack trace elements.
+ * @param startIndex Index to start searching from.
+ * @return The first element that is not skipped, or null.
+ */
+internal fun findCallerElement(elements: Array<StackTraceElement>, startIndex: Int): StackTraceElement? {
+    for (i in startIndex until elements.size) {
         if (elements[i].fileName?.startsWith("Footprint") == false) {
-            return getMetaInfo(elements[i])
+            return elements[i]
         }
     }
     return null
