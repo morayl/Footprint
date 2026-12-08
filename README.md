@@ -15,7 +15,7 @@ Usage
  ```
  When `footprint()` is called in a lambda (for example `onClick` in Compose), MethodName is the name the compiler gives to the lambda, like `ExampleScreen$lambda$0$0$0$0`. ClassName, LineNumber and the link point to the right line.
 
- Logcat shows as below. (When starting an earlier version of [KtxExampleActivity.kt](/app/src/main/java/com/morayl/footprintexample/KtxExampleActivity.kt), so the line numbers differ from the current file.)
+ Logcat shows as below. (When starting [KtxExampleActivity.kt](/app/src/main/java/com/morayl/footprintexample/KtxExampleActivity.kt).)
 
  ![Logcat Image](resource/logcat_image.png)
 
