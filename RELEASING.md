@@ -29,6 +29,11 @@ command, so the private key stays in the GnuPG keyring and is never written to a
    gpg --list-secret-keys --keyid-format long   # KEY_ID is the 16 chars after "rsa4096/".
    gpg --keyserver keyserver.ubuntu.com --send-keys <KEY_ID>
    ```
+   If `--send-keys` fails with `Invalid argument`, make dirmngr use the system resolver and retry.
+   ```shell
+   echo standard-resolver >> ~/.gnupg/dirmngr.conf
+   gpgconf --kill dirmngr
+   ```
 4. Install pinentry-mac so that `gpg` called from Gradle can ask for the passphrase
    (check "Save in Keychain" in the dialog to keep the passphrase in the Keychain).
    ```shell
