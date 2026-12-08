@@ -20,10 +20,13 @@ command, so the private key stays in the GnuPG keyring and is never written to a
    security add-generic-password -s maven-central-morayl -a mavenCentralUsername -w
    security add-generic-password -s maven-central-morayl -a mavenCentralPassword -w
    ```
-3. Prepare a GPG key and upload the public key to a key server.
+3. Prepare a GPG key on the machine you release from and upload the public key to a key server.
+   RSA 4096 is used because it is the key type shown in Sonatype's examples.
+   The name and email in the key are public on the key server. Each machine can have its own key;
+   Maven Central accepts any key that is on a key server.
    ```shell
-   gpg --full-generate-key
-   gpg --list-secret-keys --keyid-format long   # KEY_ID is the 16 chars after "ed25519/" etc.
+   gpg --quick-generate-key "<NAME> <EMAIL>" rsa4096 sign never
+   gpg --list-secret-keys --keyid-format long   # KEY_ID is the 16 chars after "rsa4096/".
    gpg --keyserver keyserver.ubuntu.com --send-keys <KEY_ID>
    ```
 4. Install pinentry-mac so that `gpg` called from Gradle can ask for the passphrase
